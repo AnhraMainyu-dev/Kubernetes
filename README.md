@@ -29,6 +29,56 @@ $ docker compose run --rm web ./manage.py createsuperuser  # создаём в �
 
 Готово. Сайт будет доступен по адресу [http://127.0.0.1:8080](http://127.0.0.1:8080). Вход в админку находится по адресу [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
 
+## Как запустить сайт в Minikube
+Для запуска потребуются Minikube, Kubernetes и Helm.
+
+Запустите кластер:
+
+```shell
+minikube start 
+minikube addons enable ingress
+```
+
+Соберите Django внутри кластера:
+
+```shell
+minikube image build -t django_app:v1 ./backend_main_django
+```
+
+Создайте файлы в папке kubernetes с названием secret.yaml в формате:
+```json lines
+apiVersion: v1
+kind: Secret
+metadata:
+  name: django-secret
+stringData:
+  SECRET_KEY: [KEY]
+  POSTGRES_PASSWORD: [PASSWORD]
+  DATABASE_URL: "postgres://test_k8s:[PASSWORD]@postgres-postgresql:5432/test_k8s"
+```
+
+Установите PostgreSQL с настройками:
+
+```shell
+helm install postgres bitnami/postgresql --version 18.12.34 -f kubernetes/postgress.yaml     
+```
+
+Примените миграции и запустите сайт:
+
+```shell
+kubectl apply -f kubernetes/django-migrate.yaml
+kubectl apply -f kubernetes/deployment.yaml
+kubectl apply -f kubernetes/service.yaml
+kubectl apply -f kubernetes/ingress.yaml
+kubectl apply -f kubernetes/django-clearsessions-cronjob.yaml
+```
+
+Добавьте ip Minikube и желаемый адрес в hosts:
+```json lines
+[MINIKUBEIP] starburger.test
+```
+
+
 ## Как вести разработку
 
 Все файлы с кодом django смонтированы внутрь докер-контейнера, чтобы Nginx Unit сразу видел изменения в коде и не требовал постоянно пересборки докер-образа -- достаточно перезапустить сервисы Docker Compose.

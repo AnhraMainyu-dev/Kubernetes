@@ -1,0 +1,7 @@
+auth:
+  enablePostgresUser: false
+  username: test_k8s
+  database: test_k8s
+  existingSecret: django-secret
+  secretKeys:
+    userPasswordKey: POSTGRES_PASSWORD

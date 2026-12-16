@@ -5,3 +5,4 @@ __pycache__/
 .idea
 secret.yaml
 .env
+docker-compose.override.yml
