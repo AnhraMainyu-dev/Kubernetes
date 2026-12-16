@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: django-app
+  labels:
+    app.kubernetes.io/name: django-app
+    app.kubernetes.io/instance: django-app-minikube
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/version: v1
+    app.kubernetes.io/part-of: k8s-test-django
+    app.kubernetes.io/managed-by: kubectl
+
+spec:
+  ingressClassName: nginx
+
+  rules:
+    - host: starburger.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: django-app
+                port:
+                  number: 80

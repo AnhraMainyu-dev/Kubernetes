@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: django-app
+  labels:
+    app.kubernetes.io/name: django-app
+    app.kubernetes.io/instance: django-app-minikube
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/version: "v1"
+    app.kubernetes.io/part-of: k8s-test-django
+    app.kubernetes.io/managed-by: kubectl
+    
+spec:
+  selector:
+    matchLabels:
+      app: django-app
+
+  template:
+    metadata:
+      labels:
+        app: django-app
+        app.kubernetes.io/name: django-app
+        app.kubernetes.io/instance: django-app-minikube
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/version: v1
+
+    spec:
+      containers:
+        - name: django
+          image: django_app:v1
+
+
+          envFrom:
+            - secretRef:
+                name: django-secret
+
+          env:
+            - name: ALLOWED_HOSTS
+              value: "127.0.0.1,localhost,starburger.test"
+
+            - name: DEBUG
+              value: "False"
+    
